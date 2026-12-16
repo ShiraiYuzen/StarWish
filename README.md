@@ -1,5 +1,13 @@
 # 星愿圣诞树
 
+![Three.js](https://img.shields.io/badge/Three.js-r180-049EF4?style=flat&logo=threedotjs&logoColor=white)
+![WebGL 2](https://img.shields.io/badge/WebGL-2.0-990000?style=flat&logo=webgl&logoColor=white)
+![Web Audio API](https://img.shields.io/badge/Web_Audio-Synthesized-D4A017?style=flat)
+![Offline Ready](https://img.shields.io/badge/Offline-Single_HTML-2EA043?style=flat)
+![Mobile Friendly](https://img.shields.io/badge/Mobile-Safari_%26_Chrome-0A84FF?style=flat&logo=safari&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=flat&logo=nodedotjs&logoColor=white)
+![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-6E7681?style=flat)
+
 **在 Mac 上双击 `星愿圣诞树.html` 就能使用。** 用 Safari 或 Chrome 打开。网页自带 Three.js、画面和配乐，可以离线运行。要改代码或导出音乐，打开 `使用与打包.html`。
 
 ## 先做一份相册
