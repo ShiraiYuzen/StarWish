@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星愿圣诞树 · 雪景与手写字</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#152f52,#07132a);min-height:100vh;font:15px/1.7 system-ui,"PingFang SC",sans-serif;color:#c8d7ec}
+main{width:min(1000px,100%);margin:auto;padding:clamp(20px,6vw,62px)}
+h1{font:normal 32px/1.4 "Songti SC",serif;color:#ffefca;margin-top:10px}p{margin:8px 0}code{color:#f6dbab}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:22px;margin-top:25px}
+button,a{font:inherit;border-radius:32px;border:1px solid #f4d89d73;background:#0b1f3d;color:#ffe5ad;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:6px 18px;cursor:pointer;margin:14px 6px 12px 0}
+button{background:#f5d498;color:#382807}
+figure{margin:0;min-width:0}
+img{width:100%;display:block;background:#081933;border-radius:14px;border:1px solid #ecddbe40}
+button:disabled{opacity:.6;cursor:progress}a[hidden],button[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>雪景与手写字</h1>
+<p>在 <code>paint.js</code> 调整冬夜全景，在 <code>script-art.js</code> 调整笔画。保存后刷新本页，重新绘制两张图片。</p>
+<p>把导出的 WebP 分别保存到 <code>art/winter.webp</code> 和 <code>art/writing.webp</code>，再重新构建网页。</p>
+<button type="button" id="draw">重新绘制</button>
+<a href="../../使用与打包.html">返回打包页</a>
+<p id="report" role="status">下面显示项目中已有的素材。</p>
+<section>
+<figure><img id="winter" alt="冬夜全景" src="../winter.webp"><a id="saveWinter" hidden>保存冬夜全景</a></figure>
+<figure><img id="writing" alt="节日手写字" src="../writing.webp"><a id="saveWriting" hidden>保存手写字</a></figure>
+</section>
+</main>
+<script src="paint.js"></script><script src="script-art.js"></script>
+<script>
+(() => {
+  const byId=id=>document.getElementById(id),draw=byId('draw'),report=byId('report');
+  draw.onclick=()=>{
+    draw.disabled=true;report.textContent='正在按原始分辨率绘制…';
+    setTimeout(()=>{
+      try{
+        const landscape=paintWinter(),text=writeGreeting();
+        let webp=true;
+        for(const [name,link,data] of [['winter','saveWinter',landscape],['writing','saveWriting',text]]){
+          const url=data[name+'.webp'],ok=url.startsWith('data:image/webp;');
+          if(!ok)webp=false;
+          byId(name).src=url;const a=byId(link);a.href=url;a.download=name+(ok?'.webp':'.png');a.hidden=false
+        }
+        report.textContent=webp?'绘制完成。请分别下载需要替换的图片。':'当前浏览器导出了 PNG。请用 Chrome 重新生成 WebP，或先把 PNG 转为 WebP。';
+        draw.hidden=true
+      }catch(e){report.textContent='绘制未完成，请检查绘图源码并刷新。';console.error(e)}
+    },60)
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+
+/* Dynamic Safari viewport. Allow the scenery to extend behind the cutout.
+   Only controls and the photo frame occupy the safe rectangle. */
+:root {
+  --cut-t:env(safe-area-inset-top,0px);
+  --cut-r:env(safe-area-inset-right,0px);
+  --cut-b:env(safe-area-inset-bottom,0px);
+  --cut-l:env(safe-area-inset-left,0px);
+  --stage-h:100vh;
+  --visible-h:var(--stage-h);
+  --visible-y:0px;
+  --safe-h:calc(var(--stage-h) - var(--cut-t) - var(--cut-b));
+  --panel-t:max(12px,calc(var(--cut-t) + 6px));
+  --panel-b:max(12px,calc(var(--cut-b) + 6px));
+  --panel-l:max(11px,calc(var(--cut-l) + 8px));
+  --panel-r:max(11px,calc(var(--cut-r) + 8px));
+  --panel-room:calc(var(--visible-h) - var(--panel-t) - var(--panel-b));
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+@supports(height:100dvh){:root{--stage-h:100dvh}}
+html,body {overscroll-behavior:none}
+body {height:var(--stage-h)}
+#scene {height:var(--stage-h)}
+#interface,#viewport,#scene,button,canvas {-webkit-touch-callout:none}
+#layer {--panel-span:calc(100vw - var(--panel-l) - var(--panel-r))}
+dialog#layer {
+  inset:var(--visible-y) 0 auto;width:100%;height:var(--visible-h);
+  padding:var(--panel-t) var(--panel-r) var(--panel-b) var(--panel-l);
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+}
+#layer .panel {max-width:100%;max-height:min(var(--panel-room),100%);overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+#layer #viewer {padding:var(--cut-t) var(--cut-r) var(--cut-b) var(--cut-l)}
+#layer #busy {position:absolute}
+#layer #notice {position:absolute;bottom:calc(var(--panel-b) + 8px)}
+#layer.keyboard {--panel-t:8px;--panel-b:8px}
+#layer.keyboard .panel {scroll-padding-block:12px}
+.field input {scroll-margin:12px}
+#fileDrop,#busy {-webkit-backdrop-filter:blur(10px)}
+/* Compact phone layout, including the 393 × 659 visible area in Safari. */
+@media(max-width:520px) and (orientation:portrait), (max-height:510px) and (orientation:landscape) and (max-width:1000px){
+  :root {
+    --edge-l:calc(var(--cut-l) + clamp(14px,4.25vw,21px));
+    --edge-r:calc(var(--cut-r) + clamp(14px,4.25vw,21px));
+    --head-y:max(calc(var(--cut-t) + 7px),clamp(12px,calc(var(--safe-h)*.023),20px));
+    --foot-y:max(calc(var(--cut-b) + 7px),clamp(14px,calc(var(--safe-h)*.024),22px));
+  }
+  #topbar {left:var(--edge-l);right:var(--edge-r);top:var(--head-y)}
+  #stageActions {left:var(--edge-l);right:var(--edge-r);bottom:var(--foot-y)}
+  .brand {gap:7px}
+  .brand span{font-size:clamp(15px,4.52vw,18px);letter-spacing:.057em}
+  .brand .icon {width:29px;height:34px}
+  .tools {gap:6px}
+  #topbar .tool,#exportButton,#exitPreview,#stageActions .tool,#stageActions .elongated,.viewControls .tool,.close,.iconButton {
+    width:44px;height:44px;min-width:44px;padding:0;min-height:44px
+  }
+  #exitPreview{gap:4px}
+  #fullscreenButton,#exportButton span,#autoButton span,.tips {display:none}
+  #stageActions .tool svg,#stageActions .elongated svg {height:21px;width:21px}
+  #topbar .tool svg,#exportButton svg {width:20px;height:20px}
+  #mainAction button,#interface.near #mainAction button,#pickPhoto,#editPhoto,.compact,.subtle {min-height:44px}
+  #mainAction button,#interface.near #mainAction button {font-size:14px;padding:0 17px;min-height:46px;gap:9px;letter-spacing:.04em}
+  #badge {margin-left:1px;padding-left:13px;font-size:13px}
+  .panel{--pad:16px}
+  .panelTitle {min-height:34px;gap:9px;margin-bottom:12px}
+  .panelTitle .close {margin:-5px -6px -5px auto}
+  .panelBottom {margin-top:14px;padding-top:13px}
+  #albumHelp {margin:10px 0}
+  #albumTools .group {gap:8px}
+  #clearAlbum {width:44px;height:44px}
+  #wishField {margin-top:13px}
+  #wishField label {padding-bottom:7px}
+  #wishField label span {margin-left:7px}
+  .field input {height:44px;font-size:16px}
+  .panel .field {padding:0 10px;gap:5px}
+  #caption,#wishInput {touch-action:manipulation}
+  .slot,.field,.compact,.subtle {touch-action:manipulation}
+  .slot {height:clamp(57px,min(18.2vw,calc(var(--panel-room)*.114)),80px)}
+  .slot strong small {display:inline}
+  .viewControls {gap:10px}
+  #editPhoto {padding:0 13px;width:auto;min-height:44px}
+  .memory{padding-top:53px}
+  #viewerClose{right:-2px}
+  #viewerMusic{left:-2px}
+  #editControls {margin:5px 0 12px}
+  .aspectRow{margin-top:3px;padding:3px;gap:2px}
+  .aspectRow button {min-height:40px;font-size:14px}
+  #photoScale {min-height:44px}
+  .zoomRow {gap:0}
+  .zoomRow .iconButton .icon {width:20px;height:20px}
+  #turn {margin-left:4px}
+  #cropArea {min-height:124px;height:clamp(124px,calc(var(--panel-room) - 338px),435px)}
+  #cropArea,#photoScale {touch-action:none}
+  .group{gap:8px}
+  #photoCaption {overflow-wrap:anywhere}
+  #print {filter:none}
+  #photoPaper{box-shadow:inset 0 0 0 4px #fffbf2,inset 0 0 0 5px #cc9c4940,0 17px 36px #040e2685}
+  .dust{filter:none}
+  #shade {background:#020c20b8;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+}
+@media(max-width:520px) and (orientation:portrait) {
+  #message h1 {top:calc(var(--head-y) + 49px);width:min(54vw,calc(var(--safe-h)*.25))}
+  .hint,#wishText {bottom:calc(var(--foot-y) + 61px)}
+  .hint {font-size:13px;letter-spacing:.055em;gap:9px}
+  #wishText {max-width:90vw;font-size:clamp(14px,3.8vw,16px);line-height:1.43;text-shadow:0 1px 8px #020920,0 0 14px #061026}
+  #mainAction,#interface.near #mainAction {bottom:var(--foot-y)}
+  #stageActions {bottom:calc(var(--foot-y) + 1px)}
+  #exitPreview{width:auto;padding:0 12px}
+  #albumPanel,#editorPanel,#savePanel {width:100%}
+  #draftStatus {font-size:12px}
+  #layer.keyboard #cropArea {height:140px}
+}
+@media(max-width:371px) and (orientation:portrait) {
+  .brand .icon{width:24px}
+  .brand span {font-size:15px}
+  #exitPreview span {display:none}
+  .tools {gap:3px}
+  #mainAction button,#interface.near #mainAction button {font-size:13px;gap:6px;padding:0 12px}
+  #badge{font-size:12px;padding-left:9px}
+  #albumTools .group{gap:2px}
+  #reorderButton .icon{display:none}
+}
+@media (max-height:510px) and (orientation:landscape) and (max-width:1000px) {
+  :root{
+    --head-y:calc(var(--cut-t) + 9px);
+    --foot-y:calc(var(--cut-b) + 9px);
+    --edge-l:calc(var(--cut-l) + 13px);
+    --edge-r:calc(var(--cut-r) + 13px);
+    --left-center:calc(var(--cut-l) + (100vw - var(--cut-l) - var(--cut-r))*.217);
+  }
+  #stageActions {left:auto;gap:7px}
+  .brand span {font-size:16px}
+  .brand .icon {width:26px}
+  #exitPreview span{display:none}
+  #message,#mainAction{left:var(--left-center)}
+  #message {top:calc(var(--head-y) + 48px);bottom:48%;width:min(32vw,calc(var(--safe-h)*.55));gap:5px}
+  #mainAction {top:calc(52% + 10px)}
+  #interface.near #mainAction {left:var(--edge-l);bottom:var(--foot-y)}
+  #mainAction button,#interface.near #mainAction button {min-height:44px;font-size:13px;padding:0 14px}
+  #wishText {font-size:12px;line-height:1.36;letter-spacing:0;max-width:min(35vw,245px);width:max-content}
+  .hint{font-size:12px}
+  .hint span:first-child,.hint span:last-child {display:none}
+  .memory {padding-top:0;min-height:min(238px,calc(var(--safe-h) - 16px))}
+  #viewerClose{top:0;right:-54px}
+  #viewerMusic{top:0;left:-54px}
+  .viewControls{gap:6px;right:-54px}
+  #editPhoto {width:44px;height:44px;min-width:44px;margin:0;padding:0;gap:0}
+  #photoCaption.ornate{font-size:15px}
+  #layer:not(.keyboard) #editorPanel {width:min(740px,100%);display:grid;grid-template-columns:minmax(168px,1fr) minmax(290px,.95fr);grid-template-rows:auto auto auto auto;column-gap:16px;row-gap:0;align-items:center;padding-block:12px}
+  #editorPanel .panelTitle {grid-column:1/-1;margin-bottom:8px}
+  #layer:not(.keyboard) #cropArea {grid-column:1;grid-row:2/5;min-height:166px;height:clamp(166px,calc(var(--panel-room) - 76px),270px)}
+  #editorPanel #editControls {margin:0 0 8px}
+  #editorPanel .panelBottom{margin-top:8px;padding-top:6px;border:0}
+  #layer:not(.keyboard) #albumPanel {width:min(775px,100%);display:grid;grid-template-columns:minmax(228px,1fr) minmax(285px,.95fr);grid-template-rows:auto auto auto auto;column-gap:18px;align-items:center;padding-block:12px}
+  #albumPanel .panelTitle {grid-column:1/-1;margin-bottom:8px}
+  #layer:not(.keyboard) #albumTools {grid-column:2;grid-row:2}
+  #layer:not(.keyboard) #grid {grid-column:1;grid-row:2/5}
+  #layer:not(.keyboard) #albumHelp {grid-column:1;grid-row:5;margin:6px 0 0}
+  #layer:not(.keyboard) #wishField {grid-column:2;grid-row:3;margin-top:9px}
+  #layer:not(.keyboard) #albumPanel .panelBottom {grid-column:2;grid-row:4/6;margin-top:9px;padding-top:9px}
+  #albumPanel .slot{height:clamp(48px,calc((var(--panel-room) - 118px)/3),77px)}
+  #albumPanel .slots {gap:6px}
+  #albumExport{padding-inline:12px}
+  #savePanel{width:min(714px,100%);display:grid;column-gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:12px}
+  #savePanel .panelTitle,#savePanel .split,#saveHelp,#downloadArea {grid-column:1/-1}
+  #savePanel .panelTitle{margin-bottom:4px}
+  #savePanel .summary {margin:-4px 0 5px}
+  .saveChoice {padding:12px;margin-bottom:0}
+  #saveHelp{margin-top:10px}
+  #savePanel .panelBottom{margin-top:9px;padding-top:8px}
+  #layer.keyboard #cropArea {height:120px}
+}
+
+
+/* Make the keyboard state a short form. Do not depend on Safari scrolling
+   a fixed modal when its bottom edge is behind the software keyboard. */
+#layer.keyboard #editControls,
+#layer.keyboard #albumTools,
+#layer.keyboard #albumHelp,
+#layer.keyboard #grid {display:none}
+#layer.keyboard #editorPanel,#layer.keyboard #albumPanel {padding:12px 15px}
+#layer.keyboard .panelTitle{margin-bottom:8px}
+#layer.keyboard #cropArea{min-height:0;height:clamp(0px,calc(var(--panel-room) - 191px),145px);margin-bottom:9px}
+#layer.keyboard .panelBottom {padding-top:0;margin-top:9px;border:0}
+#layer.keyboard #wishField {margin-top:5px}
+#layer.keyboard #wishField label {padding-bottom:5px}
+#layer.keyboard.tiny .panelTitle,#layer.keyboard.tiny #wishField label,#layer.keyboard.tiny #cropArea{display:none}
+#layer.keyboard.tiny #wishField {margin:0}
+#layer.keyboard.tiny #editorPanel,#layer.keyboard.tiny #albumPanel {padding:7px 14px}
+#layer.keyboard.tiny .panelBottom {margin-top:5px}
+#layer.keyboard.tiny {--panel-b:3px;--panel-t:3px}
+#layer.keyboard #shade {position:fixed;inset:-100vh 0}
+.touch .target {touch-action:none}
+.touch input[type=range] {touch-action:none}
+.touch #viewport {overscroll-behavior:contain}
+.touch #photoPaper,.touch #viewport,.touch #albumPanel {-webkit-touch-callout:none}
+.touch .field input {-webkit-touch-callout:default;-webkit-user-select:text}
+#downloadArea {margin-top:6px;padding:17px;border:1px solid #ffda8f61;border-radius:16px;background:linear-gradient(134deg,#e9b5591b,#cca95702)}
+#downloadName {display:block;font-size:15px;color:var(--cream)}
+#downloadInfo {display:block;margin-top:3px}
+#downloadArea .group {margin-top:13px;flex-wrap:wrap;gap:10px}
+#savePanel.prepared .saveChoice,#savePanel.prepared .summary {display:none}
+#directLink {display:inline-flex;justify-content:center;align-items:center;gap:6px;text-decoration:none;border-radius:25px;min-height:44px;font-size:14px;cursor:pointer}
+#newEdition {color:var(--gold);margin-left:auto}
+#shareNative {min-width:67px}
+.appleTouch #saveHelp {line-height:1.6}
+@media(max-height:510px) and (orientation:landscape) {
+  #downloadArea{padding:10px 15px;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+  #downloadArea .group{grid-column:2;grid-row:1/3;margin-top:0}
+}
+
+
+#savePanel .panelBottom {gap:7px}
+#savePanel .panelBottom .subtle {font-size:13px;gap:5px}
+#savePanel .panelBottom .subtle .icon {height:17px;width:17px}
+.appleTouch #doneSave {padding:0 15px}
+@media(max-width:353px){
+  #savePanel .panelBottom .subtle .icon{display:none}
+}
+
+
+.localPicker {position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;top:0;left:0}
+
+
+#previewHelp{position:absolute;width:min(84%,355px);top:calc(50% + 85px);font-size:13px;line-height:1.8;text-align:center;letter-spacing:.025em;color:#f1e3c8;opacity:0;animation:fadein .38s 9s forwards}
+

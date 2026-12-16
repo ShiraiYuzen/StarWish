@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no,email=no,address=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="星愿圣诞树">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#06152e">
+  <title>星愿圣诞树 · Merry Christmas</title>
+  <style>/*STYLES*/</style>
+  <script type="application/json" id="tree-data">{"version":1,"mode":"template","id":"first","wish":"","items":[]}</script>
+</head>
+<body>
+  <!--SYMBOLS-->
+  <img id="panorama" alt="" hidden src="__WINTER__">
+  <main id="scene" aria-label="圣诞树照片相册">
+    <div id="viewport">
+    <canvas id="winter" aria-label="三维圣诞树。拖动旋转，滚轮缩放，右键平移。点击星星打开照片。"></canvas>
+    <div id="backdrop2D" hidden></div>
+    <div id="hitTargets" class="pass" role="group" aria-label="照片星星"></div>
+    </div>
+    <div id="interface" class="pass">
+      <header id="topbar">
+        <div class="brand">{{logo}}<span>星愿圣诞树</span></div>
+        <div class="tools">
+          <button class="tool glass" id="musicButton" title="播放圣诞纯音乐" aria-label="播放圣诞纯音乐" aria-pressed="false">{{mute}}</button>
+          <button class="tool glass" id="snowButton" title="关闭飘雪" aria-label="飘雪" aria-pressed="true">{{flake}}</button>
+          <button class="tool glass" id="fullscreenButton" title="全屏" aria-label="全屏">{{full}}</button>
+          <button class="glass elongated" id="exportButton" aria-label="保存与分享" title="保存与分享">{{share}}<span>保存与分享</span></button>
+          <button class="glass elongated" id="exitPreview" aria-label="返回编辑" hidden>{{back}}<span>返回编辑</span></button>
+        </div>
+      </header>
+      <div id="message">
+        <h1><img src="__WRITING__" id="lettering" alt="Merry Christmas" draggable="false"></h1>
+        <p id="wishText" hidden></p>
+        <p class="hint" id="starHint"><span></span><span id="hintText">点击树上的星星，翻开照片</span><span></span></p>
+      </div>
+      <div id="mainAction">
+        <button id="albumButton" class="gold pill">
+          {{addphoto}}<span id="albumLabel">添加照片</span><span id="badge">0 / 12</span>
+        </button>
+        <button id="viewButton" class="gold pill" hidden>{{album}}翻看相册</button>
+      </div>
+      <div class="tips" id="tips">
+        <span>{{drag}}拖动旋转</span>
+        <span>{{scroll}}滚轮缩放</span>
+        <span>{{pan}}右键平移</span>
+      </div>
+      <nav id="stageActions" aria-label="视角控制">
+        <button class="glass elongated" id="autoButton" aria-label="自动旋转" aria-pressed="false" title="自动旋转">{{rotate}}<span>自动旋转</span></button>
+        <button class="tool glass" id="homeButton" title="视角复位 (R)" aria-label="视角复位">{{home}}</button>
+      </nav>
+    </div>
+  </main>
+  <div id="loading" aria-live="polite">
+    <div class="loadingGem">{{star}}</div>
+    <div id="loadingMessage">正在点亮圣诞树</div>
+    <p id="previewHelp">若停在这里，请用 Safari 或系统浏览器打开网页链接。聊天软件和“文件”预览可能不支持互动。</p>
+  </div>
+  <noscript>
+    <style>
+      #loading,#scene{display:none}
+      #panorama[hidden]{display:block!important;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:82% center}
+      .staticGreeting{position:fixed;inset:0;display:grid;justify-items:center;align-content:center;gap:19px;text-align:center;padding:30px;background:#020d2575}
+      .staticGreeting p{width:min(94%,355px);color:#fff1d2;font-size:16px;line-height:1.85}
+    </style>
+    <section class="staticGreeting">
+      <h2>星愿圣诞树</h2>
+      <p>此预览不支持互动。请在电脑上启动 iPhone 预览工具，用相机扫码，在 Safari 打开圣诞树。</p>
+      <p>已有相册文件时，可在打开的模板中轻点“保存与分享”，再选“打开文件”。</p>
+    </section>
+  </noscript>
+  <dialog id="layer" aria-label="照片与祝福" aria-modal="true">
+    <div id="shade"></div>
+    <section id="viewer" class="viewPanel" hidden aria-label="星星中的照片">
+      <div class="memory">
+        <button id="viewerMusic" class="close glass" title="播放圣诞纯音乐" aria-label="播放圣诞纯音乐" aria-pressed="false">{{mute}}</button>
+        <button id="viewerClose" class="close glass" aria-label="收起照片">{{cross}}</button>
+        <div id="print" role="group" aria-label="翻转相框">
+          <div id="photoPaper">
+            <div id="postcard" hidden>
+              <div id="nightCard"></div>
+              <div class="emptyArt">
+                <div class="decorRule"><i></i>{{star}}<i></i></div>
+                <div id="emptyTitle">为这颗星添加照片</div>
+                <button id="pickPhoto" class="gold pill">{{addphoto}}选择照片</button>
+              </div>
+            </div>
+            <canvas id="printImage" aria-label="相片"></canvas>
+            <div id="photoCaption" dir="auto"></div>
+          </div>
+        </div>
+        <div class="viewControls">
+          <button class="tool glass" id="previous" aria-label="上一张" title="上一张 (←)">{{back}}</button>
+          <span id="viewerIndex" aria-live="polite"></span>
+          <button class="tool glass" id="next" aria-label="下一张" title="下一张 (→)">{{next}}</button>
+          <button class="glass elongated" id="editPhoto" hidden>{{pen}}编辑照片</button>
+        </div>
+      </div>
+      <div id="flyingStar" hidden></div>
+    </section>
+    <section class="panel" id="albumPanel" hidden aria-labelledby="albumTitle">
+      <div class="panelTitle">
+        <h2 id="albumTitle">{{album}}照片相册</h2>
+        <span class="counter" id="total"></span>
+        <button class="close" aria-label="收起相册" id="closeAlbum">{{cross}}</button>
+      </div>
+      <div id="albumTools" class="split">
+        <button id="multiButton" class="gold compact">{{addphoto}}批量添加</button>
+        <div class="group">
+          <button id="reorderButton" class="subtle" aria-pressed="false">{{swap}}调整顺序</button>
+          <button id="clearAlbum" class="iconButton" aria-label="清空相册" title="清空相册" hidden>{{bin}}</button>
+        </div>
+      </div>
+      <p class="subtext" id="albumHelp">点击空位添加照片，点击已有照片可编辑。</p>
+      <div class="slots" id="grid"></div>
+      <div id="wishField">
+        <label for="wishInput">写一句祝福<span>显示在分享版首页</span></label>
+        <div class="field">
+          <input type="text" id="wishInput" enterkeyhint="done" maxlength="44" placeholder="愿你的每一天都闪闪发光" autocomplete="off">
+          <output id="wishLength" for="wishInput">0 / 44</output>
+        </div>
+      </div>
+      <div class="split panelBottom">
+        <span id="draftStatus" class="subtext" role="status">照片仅保存在本机</span>
+        <button id="albumExport" class="gold compact">{{share}}保存与分享</button>
+      </div>
+    </section>
+    <section class="panel" id="editorPanel" aria-labelledby="editTitle" hidden>
+      <div class="panelTitle">
+        <h2 id="editTitle">{{star}}<span id="editName"></span></h2>
+        <span class="cropHint subtext">拖动照片调整位置</span>
+        <button class="close" id="cancelEdit" aria-label="取消编辑">{{cross}}</button>
+      </div>
+      <div id="cropArea">
+        <canvas id="crop" aria-label="拖动照片可调整位置，双指捏合或滑动滚轮缩放"></canvas>
+      </div>
+      <div id="editControls">
+        <div class="zoomRow">
+          <button class="iconButton" id="minus" aria-label="缩小照片">{{minus}}</button>
+          <input type="range" id="photoScale" min="1" max="5" step=".01" value="1" aria-label="照片缩放">
+          <button class="iconButton" id="plus" aria-label="放大照片">{{add}}</button>
+          <button class="iconButton" id="turn" aria-label="向右旋转照片" title="向右旋转 90°">{{turn}}</button>
+          <button class="iconButton" id="restore" aria-label="重置照片" title="重置照片">{{home}}</button>
+        </div>
+        <div class="aspectRow" id="ratios" role="group" aria-label="裁剪比例">
+          <button data-ratio="full" aria-pressed="true">原图</button>
+          <button data-ratio="square" aria-pressed="false">1 : 1</button>
+          <button data-ratio="portrait" aria-pressed="false">3 : 4</button>
+          <button data-ratio="landscape" aria-pressed="false">4 : 3</button>
+        </div>
+      </div>
+      <div class="field">
+        <input id="caption" type="text" enterkeyhint="done" placeholder="给照片写一句话（选填）" maxlength="52" aria-label="照片文字" autocomplete="off">
+        <output id="captionLength" for="caption">0 / 52</output>
+      </div>
+      <div class="split panelBottom">
+        <div class="group">
+          <button id="changePhoto" class="subtle">{{photo}}换照片</button>
+          <button id="deletePhoto" class="iconButton" aria-label="移除这张照片" title="移除照片">{{bin}}</button>
+        </div>
+        <button id="savePhoto" class="compact gold">{{tick}}存入星星</button>
+      </div>
+    </section>
+    <section class="panel" id="savePanel" aria-labelledby="saveTitle" hidden>
+      <div class="panelTitle">
+        <h2 id="saveTitle">{{gift}}保存与分享</h2>
+        <button id="cancelSave" aria-label="关闭" class="close">{{cross}}</button>
+      </div>
+      <div class="split summary">
+        <span class="subtext" id="summaryCount"></span>
+        <button class="subtle" id="previewGift">{{eye}}预览分享版</button>
+      </div>
+      <button class="saveChoice" id="makeGift">
+        <span class="choiceIcon">{{gift}}</span><span><strong>下载分享版</strong><small>包含成片、祝福和圣诞纯音乐，打开即可翻看。</small></span>{{download}}
+      </button>
+      <button class="saveChoice" id="makeProject">
+        <span class="choiceIcon">{{pen}}</span><span><strong>下载可编辑版</strong><small>保留照片和裁剪设置，方便下次修改。</small></span>{{download}}
+      </button>
+      <div id="downloadArea" hidden role="group" aria-live="polite">
+        <span id="downloadName"></span>
+        <small class="subtext" id="downloadInfo"></small>
+        <div class="group">
+          <a id="directLink" class="gold compact" href="#" download target="_blank" rel="noopener">{{download}}下载文件</a>
+          <button id="shareNative" class="compact outlined" hidden>{{share}}分享</button>
+          <button id="newEdition" class="subtle">返回选择</button>
+        </div>
+      </div>
+      <p class="subtext" id="saveHelp">下载的是单个 HTML 文件。发送给朋友后，用浏览器打开即可离线浏览。</p>
+      <div class="split panelBottom">
+        <button id="returnAlbum" class="subtle">{{album}}<span>管理照片</span></button>
+        <button id="openSaved" class="subtle" hidden>{{open}}打开文件</button>
+        <button id="doneSave" class="compact outlined">完成</button>
+      </div>
+    </section>
+    <section class="panel" id="confirmPanel" hidden aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">移除这张照片？</h2>
+      <p id="confirmDetail" class="subtext">这颗星星会空出来，原始文件仍保留在你的设备上。</p>
+      <div class="split panelBottom">
+        <button class="compact outlined" id="noRemove">取消</button>
+        <button class="compact delete" id="yesRemove">移除</button>
+      </div>
+    </section>
+    <input id="savedFile" class="localPicker" tabindex="-1" aria-hidden="true" type="file" accept=".html,.htm,text/html">
+    <input id="chooseOne" class="localPicker" tabindex="-1" aria-hidden="true" type="file" accept="image/*">
+    <input id="chooseMany" class="localPicker" tabindex="-1" aria-hidden="true" type="file" multiple accept="image/*">
+    <div id="busy" hidden><span>{{star}}</span><strong id="progress" role="status"></strong></div>
+  </dialog>
+  <div id="fileDrop" hidden>{{addphoto}}<span>松开添加照片</span></div>
+  <div id="notice" role="status"></div>
+  <script>/*LIBRARY*/</script>
+  <script>/*APP*/</script>
+</body>
+</html>

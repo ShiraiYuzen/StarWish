@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>雪落星愿 · 圣诞纯音乐</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f7eedc;background:#07142b;font:15px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:26px 16px;position:relative;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(100deg,#051329cf,#08162d73),url(../art/winter.webp) 83% center/cover;z-index:-1}
+main{padding:clamp(20px,4vw,38px);width:min(680px,100%);min-width:0;border-radius:26px;background:linear-gradient(130deg,#162f4bee,#08142ee8);box-shadow:0 32px 84px #01081470;border:1px solid #ecdebc38;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+header,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{justify-content:space-between;gap:6px;color:#e7d1a0;font-family:Georgia,serif;letter-spacing:.12em;font-size:13px}
+header a{color:#e7d1a0;text-decoration:none}
+.intro{display:flex;gap:22px;align-items:center;margin:24px 0 22px}
+.intro img{width:clamp(72px,15vw,116px);border-radius:13px;border:1px solid #f4ddb04d;box-shadow:0 13px 22px #030c2177}
+h1{margin:0 0 5px;font:normal clamp(26px,6vw,42px)/1.3 "Songti SC",SimSun,serif;letter-spacing:.12em}
+p{color:#c8d4e6;margin:6px 0;font-size:14px}
+.tracks{margin:19px 0;border-top:1px solid #ffffff22}
+.track{width:100%;border:0;border-bottom:1px solid #ffffff18;background:none;color:#dce6f2;display:flex;align-items:center;gap:16px;cursor:pointer;font:inherit;text-align:left;padding:10px 6px;min-height:47px}
+.track:hover,.track[aria-current=true]{color:#ffe8bd;background:#b5ccff09}
+.track small{min-width:48px;font:15px/1.5 Georgia,serif;color:#edd5a4}
+.track svg{width:15px;height:15px;margin-left:auto;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.4}
+.track[aria-current=true] svg{fill:#fcd58f;stroke:#fcd58f}
+footer{margin-top:20px;gap:10px}
+footer button,footer a{appearance:none;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border:0;cursor:pointer;font:inherit;padding:8px 20px;border-radius:44px;color:#30220c;background:linear-gradient(140deg,#fff2ca,#edc17a)}
+footer a.secondary{color:#f3dfbd;background:#102139;border:1px solid #ead7a451}
+footer a.quiet{color:#d0dcef;background:none;padding:10px 6px;margin-left:auto;font-size:14px;text-decoration:underline;text-underline-offset:5px}
+button:disabled{opacity:.7;cursor:progress}canvas,audio{width:100%;display:block}canvas{margin:10px 0 16px;max-height:78px}audio{height:48px;color-scheme:light}
+#status{font-size:13px;margin:16px 0 0;color:#b9cbe2}a:focus-visible,button:focus-visible{outline:2px solid #ffda84;outline-offset:3px}[hidden]{display:none!important}
+@media(max-width:520px){.intro{gap:14px;margin:18px 0}header{font-size:11px}.intro p{font-size:13px}.tracks{margin:13px 0}.track{gap:9px;font-size:14px}.track small{min-width:40px}.track svg{width:12px}footer{gap:8px}footer button,footer a{padding-inline:14px;font-size:14px}footer a.quiet{margin-left:0;padding-inline:0}main{border-radius:20px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../使用与打包.html">‹　星愿圣诞树</a><span>CHRISTMAS · 3/4</span></header>
+<div class="intro">
+<img src="../art/cover.webp" alt="">
+<div><h1>雪落星愿</h1><p>钢琴、钢片琴、竖琴、弦乐与低音</p></div>
+</div>
+<section id="player" aria-label="试听">
+<canvas width="1200" height="156" id="wave" hidden aria-label="音频波形"></canvas>
+<audio controls preload="metadata" id="preview" aria-label="试听配乐"></audio>
+</section>
+<div class="tracks" id="tracks" aria-label="点击乐段试听"></div>
+<footer>
+<button type="button" id="render">生成 WAV</button>
+<a id="wav" download="雪落星愿.wav" hidden>下载 WAV</a>
+<a class="secondary" id="midi" href="Christmas.mid" download="Christmas.mid">下载分轨 MIDI</a>
+<a class="quiet" href="雪落星愿.m4a" download>原版 M4A</a>
+</footer>
+<p role="status" id="status">点曲名可分段试听原版。修改乐谱或音色后，刷新本页，点「生成 WAV」试听新版并保存。</p>
+</main>
+<script src="score.js"></script>
+<script src="instruments.js"></script>
+<script src="render.js"></script>
+<script src="midi.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),score=christmasScore(),player=el('preview');
+const names=['祝你圣诞快乐','平安夜','祝你圣诞快乐 · 再现','尾声'];
+const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':');
+const list=[],statusLine=el('status');
+let generated=false,working=false;
+function follow(){
+  // The render has a 45 ms lead-in. Allow for rounding to a media frame.
+  const t=Math.max(0,player.currentTime-.045+.008);
+  for(const [i,b] of list.entries()){
+    const on=t>=score.markers[i].time&&(!score.markers[i+1]||t<score.markers[i+1].time);
+    b.setAttribute('aria-current',String(on));
+  }
+}
+for(const [i,mark] of score.markers.entries()){
+  const b=document.createElement('button'),time=document.createElement('small');
+  b.type='button';b.className='track';time.textContent=clock(mark.time);
+  b.append(time,names[i]||mark.title);
+  b.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 2l9 6-9 6z"/></svg>');
+  b.onclick=async()=>{
+    if(!player.src||player.error){
+      statusLine.textContent='请先点「生成 WAV」，再选择乐段。';return
+    }
+    try{player.currentTime=i===0?0:mark.time+.045;follow();await player.play();follow()}
+    catch(_){statusLine.textContent='请先按播放器中的播放键，或生成 WAV 再试听。'}
+  };
+  el('tracks').append(b);list.push(b);
+}
+follow();for(const type of ['loadedmetadata','timeupdate','seeking','seeked'])player.addEventListener(type,follow);
+player.addEventListener('error',()=>{
+  if(!generated&&!working){el('player').hidden=true;statusLine.textContent='这个浏览器无法直接播放 M4A，请点「生成 WAV」试听。'}
+});
+if(player.canPlayType('audio/mp4; codecs="mp4a.40.2"'))player.src='雪落星愿.m4a';
+else {el('player').hidden=true;statusLine.textContent='点「生成 WAV」在本机合成当前乐谱，再点播放键试听。'}
+const bytes=christmasMidi(score);
+el('midi').href=URL.createObjectURL(new Blob([bytes],{type:'audio/midi'}));
+el('render').onclick=async()=>{
+  working=true;el('render').disabled=true;
+  statusLine.textContent='正在本机合成五个声部，请稍候…';
+  try{
+    const pcm=await renderChristmas(score),wav=wavFile(pcm);
+    const url=URL.createObjectURL(wav);
+    waveform(pcm,el('wave'));
+    player.pause();generated=true;el('player').hidden=false;player.src=url;
+    el('wav').href=url;el('render').hidden=true;el('wave').hidden=el('wav').hidden=false;
+    statusLine.textContent='已切换到当前源码生成的配乐，含自然余音。立体声 · 44.1 kHz · 16 bit · '+(wav.size/1048576).toFixed(1)+' MB';
+    follow()
+  }catch(e){
+    el('render').disabled=false;
+    statusLine.textContent='未能生成配乐。请检查乐谱，或用较新版本的 Safari、Chrome 打开。';
+    console.error(e)
+  }finally{working=false}
+};
+</script>
+</body>
+</html>

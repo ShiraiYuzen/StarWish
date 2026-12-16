@@ -1,0 +1,13 @@
+{
+  "name": "star-wish-christmas",
+  "version": "1.0.0",
+  "description": "星愿圣诞树 · 可离线使用的三维照片相册",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "test": "node tools/build.cjs --check && node tools/phone.cjs --check",
+    "phone": "node tools/phone.cjs"
+  }
+}
